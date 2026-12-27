@@ -10,6 +10,7 @@ import supplierRoutes from "./modules/suppliers/supplier.route.js";
 import productRoutes from "./modules/products/product.route.js";
 import transactionRoutes from "./modules/transactions/transaction.route.js";
 import userRoutes from "./modules/users/user.route.js";
+import uploadRoutes from "./modules/uploads/upload.route.js";
 const app = express();
 app.set("trust proxy", 1); // real client IP behind Render
 
@@ -58,6 +59,9 @@ app.use("/api/products", productRoutes);
 
 // Transaction routes
 app.use("/api/transactions", transactionRoutes);
+
+// Upload routes
+app.use("/api/uploads", uploadRoutes);
 // 404 Handler
 app.use((req, res) => {
   res.status(404).json({

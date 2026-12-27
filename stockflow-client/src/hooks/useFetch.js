@@ -6,13 +6,16 @@ export default function useFetch(url) {
   const [error, setError] = useState("");
 
   const reload = useCallback(
-    () => api.get(url)
-      .then((res) => { setData(res.data.data); setError(""); })
-      .catch((e) => setError(errorText(e))),
+    () =>
+      url
+        ? api.get(url)
+            .then((res) => { setData(res.data.data); setError(""); })
+            .catch((e) => setError(errorText(e)))
+        : Promise.resolve(),
     [url]
   );
 
   useEffect(() => { reload(); }, [reload]);
 
-  return { data, error, loading: !data && !error, reload };
+  return { data, error, loading: Boolean(url) && !data && !error, reload };
 }

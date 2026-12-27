@@ -1,5 +1,6 @@
 
 import Product from "./product.model.js";
+import { v2 as cloudinary } from "../../config/cloudinary.config.js";
 
 // Create Product
 export const createProductService = async (data) => {
@@ -107,12 +108,37 @@ export const updateProductService = async (id, data) => {
     throw error;
   }
 
-  return await Product.findByIdAndUpdate(id, updateData, {
+  // Fetch the existing product to get the old Cloudinary image public_id
+  const existingProduct = await Product.findById(id);
+  const oldImage = existingProduct ? existingProduct.image : "";
+
+  // Perform the database update
+  const updatedProduct = await Product.findByIdAndUpdate(id, updateData, {
     new: true,
     runValidators: true,
   })
     .populate("category", "name")
     .populate("supplier", "name company phone");
+
+  // If a new image was provided and it's different from the old one, delete the old Cloudinary image
+  if (updatedProduct && oldImage && oldImage !== updatedProduct.image) {
+    // Extract public_id from Cloudinary URL (format: https://res.cloudinary.com/.../upload/v12345/folder/filename.ext)
+    const publicIdMatch = oldImage.match(/\/upload\/v\d+\/(.+)/);
+    if (publicIdMatch) {
+      const publicId = publicIdMatch[1];
+      try {
+        // Delete the old image from Cloudinary; do not throw if deletion fails
+        await cloudinary.uploader.destroy(publicId);
+      } catch (deleteError) {
+        // Log the deletion error but do not prevent the product update from succeeding
+        console.error(
+          `Cloudinary image deletion failed for product ${id}: ${deleteError.message}`
+        );
+      }
+    }
+  }
+
+  return updatedProduct;
 };
 
 // Delete Product
