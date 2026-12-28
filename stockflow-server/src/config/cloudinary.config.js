@@ -8,11 +8,33 @@ import { CloudinaryStorage } from "multer-storage-cloudinary";
 // CLOUDINARY_API_KEY
 // CLOUDINARY_API_SECRET
 
-cloudinary.config({
+// Validate Cloudinary configuration at startup
+const cloudinaryConfig = {
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
+};
+
+// Check for missing configuration
+if (!cloudinaryConfig.cloud_name || !cloudinaryConfig.api_key || !cloudinaryConfig.api_secret) {
+  console.error(
+    'ERROR: Missing Cloudinary environment variables. '
+    + 'Expected: CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET'
+  );
+  // Throw to fail fast during startup rather than at runtime
+  throw new Error(
+    'Missing Cloudinary environment variables. '
+    + 'Expected: CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET'
+  );
+}
+
+cloudinary.config({
+  cloud_name: cloudinaryConfig.cloud_name,
+  api_key: cloudinaryConfig.api_key,
+  api_secret: cloudinaryConfig.api_secret,
 });
+
+export { cloudinary };
 
 const storage = new CloudinaryStorage({
   cloudinary: cloudinary,

@@ -3,13 +3,12 @@ import { Card, CardHeader } from "./ui";
 // Builds the last 7 days from real transaction records (no placeholder figures).
 function buildDays(transactions) {
   const days = [];
+  const now = new Date();
   for (let i = 6; i >= 0; i--) {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - i);
+    const date = new Date(now.getTime() - i * 86400000);
     days.push({
-      key: d.toISOString().slice(0, 10),
-      label: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      key: date.toISOString().slice(0, 10),
+      label: date.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
       inUnits: 0,
       outUnits: 0,
     });

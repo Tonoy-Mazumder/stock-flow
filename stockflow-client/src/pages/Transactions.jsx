@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { FiSearch } from "react-icons/fi";
 import useAuth from "../hooks/useAuth";
 import useFetch from "../hooks/useFetch";
@@ -23,24 +23,22 @@ import { shortDate } from "../utils/format";
 const PAGE_SIZE = 10;
 const TYPES = ["Stock In", "Stock Out", "Return", "Adjustment"];
 
-export default function Transactions({ showFormInitially = false }) {
+export default function Transactions() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
+  const navigate = useNavigate();
+  const location = useLocation();
   const [params, setParams] = useSearchParams();
-  const [showForm, setShowForm] = useState(() => showFormInitially || Boolean(params.get("product")));
-  const [prevProductParam, setPrevProductParam] = useState(() => params.get("product"));
-
-  if (params.get("product") !== prevProductParam) {
-    const next = params.get("product");
-    setPrevProductParam(next);
-    if (next) setShowForm(true);
-  }
-
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Derive showForm from the current URL pathname.
+  // /transactions/new -> showForm=true (Stock Management)
+  // /transactions -> showForm=false (Transaction History)
+  const showForm = location.pathname === "/transactions/new";
 
   const query = new URLSearchParams({ limit: "100" });
   ["type", "startDate", "endDate"].forEach((key) => {
@@ -68,9 +66,11 @@ export default function Transactions({ showFormInitially = false }) {
     );
   });
 
-  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  // If no filtered rows found but we have transactions, show all transactions
+  const effectiveRows = rows.length > 0 ? rows : (transactions.data || []);
+  const totalPages = Math.max(1, Math.ceil(effectiveRows.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-  const visible = rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const visible = effectiveRows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -105,7 +105,7 @@ export default function Transactions({ showFormInitially = false }) {
         title={showForm ? "Stock management" : "Transactions"}
         subtitle="Record stock movements and review the audit trail"
         actions={
-          <Button variant="secondary" onClick={() => setShowForm(!showForm)}>
+          <Button variant="secondary" onClick={() => navigate(showForm ? "/transactions" : "/transactions/new")}>
             {showForm ? "View history" : "+ Stock movement"}
           </Button>
         }

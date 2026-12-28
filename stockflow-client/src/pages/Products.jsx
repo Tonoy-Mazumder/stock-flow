@@ -81,9 +81,7 @@ export default function Products() {
       try {
         const formData = new FormData();
         formData.append("image", imageFile);
-        const { data } = await api.post("/uploads/upload", formData, {
-          headers: { "Content-Type": "multipart/form-data" },
-        });
+        const { data } = await api.post("/uploads/upload", formData);
         imageUrl = data.url;
       } catch (err) {
         setFormError(errorText(err));

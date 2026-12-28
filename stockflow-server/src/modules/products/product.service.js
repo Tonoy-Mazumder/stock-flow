@@ -1,6 +1,6 @@
 
 import Product from "./product.model.js";
-import { v2 as cloudinary } from "../../config/cloudinary.config.js";
+import { cloudinary } from "../../config/cloudinary.config.js";
 
 // Create Product
 export const createProductService = async (data) => {

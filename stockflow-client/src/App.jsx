@@ -27,7 +27,7 @@ export default function App() {
               <Route path="transactions/new" element={<Transactions showFormInitially />} />
               <Route path="categories" element={<Categories />} />
               <Route path="suppliers" element={<Suppliers />} />
-              <Route element={<ProtectedRoute roles={["admin"]} />}>
+              <Route element={<ProtectedRoute roles={["admin", "staff"]} />}>
                 <Route path="staff" element={<Staff />} />
               </Route>
               <Route path="*" element={<NotFound />} />

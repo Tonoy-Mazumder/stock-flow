@@ -13,15 +13,42 @@ router.post(
   (req, res, next) => {
     upload.single("image")(req, res, (err) => {
       if (err) {
+        // Log detailed error for debugging (never expose secrets in production)
+        console.error("Multer error info:", {
+          // Check if error is a standard MulterError
+          isMulterError: err.name === 'MulterError',
+          errName: err.name,
+          errMessage: err.message,
+          errCode: err.code,
+          // Check req.file status
+          reqFileExists: !!req.file,
+        });
+        
+        // Standard Multer error handling
         if (err.code === "LIMIT_FILE_SIZE") {
           return res.status(400).json({ success: false, message: "File is too large. Maximum size is 5 MB." });
         }
-        return res.status(400).json({ success: false, message: err.message || "Image upload failed" });
+        if (err.code === "LIMIT_FILE_TYPES") {
+          return res.status(400).json({ success: false, message: err.message || "Invalid file type" });
+        }
+        
+        // For non-standard errors (e.g., CloudinaryStorage errors),
+        // return the actual error message if available
+        const errorMessage = err.message || "Image upload failed";
+        return res.status(400).json({ success: false, message: errorMessage });
       }
       next();
     });
   },
   (req, res) => {
+    // Log received file info for debugging
+    console.log("req.file after successful multer:", req.file ? {
+      fieldname: req.file.fieldname,
+      originalname: req.file.originalname,
+      mimetype: req.file.mimetype,
+      size: req.file.size,
+    } : null);
+
     if (!req.file) {
       return res.status(400).json({ success: false, message: "No image file provided" });
     }

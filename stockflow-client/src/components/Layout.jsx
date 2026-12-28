@@ -88,12 +88,10 @@ export default function Layout() {
                 to={to}
                 end={end}
                 onClick={() => setMenuOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
-                    isActive
-                      ? "bg-primary-soft text-primary"
-                      : "text-[#49505a] hover:bg-bg hover:text-ink"
-                  }`
+                className={() =>
+                  pathname === to
+                    ? "flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors bg-primary-soft text-primary"
+                    : "flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors text-[#49505a] hover:bg-bg hover:text-ink"
                 }
               >
                 <Icon size={17} />
